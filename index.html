@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="HASAN AI">
+<meta name="theme-color" content="#0a0a0a">
+<title>HASAN AI SIGNAL PRO</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a0a0a;--card:#151413;--line:#2a2518;--gold:#d4af37;--gold2:#f3d77a;--tx:#f2ecd8;--mut:#8c846c;--buy:#22c55e;--sell:#ef4444}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:Vazirmatn,Tahoma,sans-serif;max-width:520px;margin:auto;padding:calc(12px + env(safe-area-inset-top)) 14px calc(90px + env(safe-area-inset-bottom))}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}h1{font-size:16px;margin:0;background:linear-gradient(90deg,var(--gold),var(--gold2));-webkit-background-clip:text;background-clip:text;color:transparent;direction:ltr}.live{font-size:12px;color:var(--buy)}.live:before{content:"●";margin-left:4px}
+.seg{display:flex;gap:6px;margin-bottom:10px;overflow-x:auto}.seg button{flex:1;padding:9px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--mut);font:inherit;font-size:13px;white-space:nowrap}.seg button.on{color:#000;background:linear-gradient(135deg,var(--gold),var(--gold2));font-weight:800}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}.row{display:flex;justify-content:space-between;align-items:center;gap:8px}.price{font-size:29px;font-weight:800;color:var(--gold2);direction:ltr;text-align:right}.mut{color:var(--mut);font-size:12px}.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.chip{font-size:11px;padding:4px 9px;border-radius:20px;border:1px solid var(--line);color:var(--gold)}
+h2{font-size:14px;margin:0 0 10px;color:var(--gold)}canvas{width:100%;height:250px;display:block;direction:ltr;border-radius:12px}
+.sig{border-color:var(--gold);box-shadow:0 0 18px rgba(212,175,55,.1)}.badge{font-weight:800;font-size:21px;padding:6px 18px;border-radius:12px;direction:ltr}.BUY{background:rgba(34,197,94,.15);color:var(--buy)}.SELL{background:rgba(239,68,68,.15);color:var(--sell)}.WAIT{background:rgba(212,175,55,.12);color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.grid div{background:#0d0c0b;border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}.grid b{display:block;direction:ltr;font-size:14px;margin-top:2px}.bar{height:8px;background:#0d0c0b;border-radius:8px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));transition:width .3s}
+.sw{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}.sw:last-child{border:0}.tg{width:44px;height:25px;border-radius:20px;background:#2a2a2a;position:relative;border:0;flex:none}.tg:after{content:"";position:absolute;top:3px;right:3px;width:19px;height:19px;border-radius:50%;background:#888;transition:.2s}.tg.on{background:var(--gold)}.tg.on:after{right:22px;background:#000}
+.h{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:12px;gap:5px}.h:last-child{border:0}.h .l{direction:ltr;color:var(--mut)}.btn{width:100%;padding:11px;border-radius:12px;border:1px solid var(--gold);background:transparent;color:var(--gold);font:inherit;margin-top:8px}.note{font-size:11px;color:var(--mut);text-align:center;margin-top:14px;line-height:1.9}
+nav{position:fixed;bottom:0;left:0;right:0;background:rgba(10,10,10,.96);border-top:1px solid var(--line);display:flex;justify-content:center;padding:8px 0 calc(8px + env(safe-area-inset-bottom))}nav div{display:flex;width:100%;max-width:520px}nav button{flex:1;background:none;border:0;color:var(--mut);font:inherit;font-size:11px}nav button.on{color:var(--gold)}.pane{display:none}.pane.on{display:block}
+</style>
+</head>
+<body>
+<div class="top"><h1>HASAN AI SIGNAL PRO</h1><span class="live">آنلاین</span></div>
+<div class="pane on" id="p-home">
+ <div class="seg" id="sym"><button class="on" data-v="XAUUSD">طلا XAU/USD</button><button data-v="EURUSD">یورو EUR/USD</button></div>
+ <div class="seg" id="tf"><button class="on" data-v="1min">M1</button><button data-v="5min">M5</button><button data-v="15min">M15</button><button data-v="30min">M30</button><button data-v="1h">H1</button><button data-v="4h">H4</button><button data-v="1day">D1</button></div>
+ <div class="card"><div class="row"><span class="mut">آخرین قیمت دریافتی</span><span class="mut" id="clock">—</span></div><div class="price" id="price">—</div><div class="chips" id="mkt"><span class="chip">در انتظار دیتای بازار…</span></div></div>
+ <div class="card"><div class="row" style="margin-bottom:8px"><h2 style="margin:0">نمودار کندل</h2><span class="mut" id="ctl" style="direction:ltr"></span></div><canvas id="ch" height="250"></canvas></div>
+ <div class="card sig"><div class="row"><h2 style="margin:0">تحلیل آخر</h2><span class="mut" id="sigtime"></span></div><div class="row" style="margin-top:10px"><span class="badge WAIT" id="sigdir">WAIT</span><span class="mut" id="sigsym" style="direction:ltr"></span></div>
+ <div class="grid"><div><span class="mut">قیمت بررسی</span><b id="e">—</b></div><div><span class="mut">سطح محافظتی*</span><b id="sl" style="color:var(--sell)">—</b></div><div><span class="mut">سطح هدف*</span><b id="tp" style="color:var(--buy)">—</b></div></div>
+ <div class="row"><span class="mut">امتیاز هم‌جهتی روش‌ها</span><b id="str" style="color:var(--gold2)">—</b></div><div class="bar"><i id="bar" style="width:0"></i></div><div class="mut" style="margin-top:8px" id="why">در انتظار تحلیل…</div><button class="btn" id="refresh">دریافت/تحلیل دوباره</button></div>
+</div>
+<div class="pane" id="p-hist"><div class="card"><h2>تاریخچه تحلیل‌ها</h2><div id="hist"><div class="mut">هنوز تحلیلی ثبت نشده.</div></div><button class="btn" id="clearhist">پاک کردن تاریخچه</button></div></div>
+<div class="pane" id="p-set"><div class="card"><h2>روش‌های تحلیل (آموزشی)</h2><div id="strats"></div></div><div class="card"><h2>هشدارها</h2><div class="sw"><span>صدای هشدار</span><button class="tg on" data-k="sound"></button></div><div class="sw"><span>اعلان مرورگر</span><button class="tg" data-k="push"></button></div><button class="btn" id="beep">تست صدا</button><div class="note">اعلان محلی مرورگر نیازمند اجازه و نصب PWA است؛ اعلان قابل‌اعتماد در زمان بسته بودن برنامه به Push backend نیاز دارد.</div></div><div class="card"><h2>نصب روی آیفون</h2><div class="mut" style="line-height:2">Safari ← Share ← Add to Home Screen</div></div></div>
+<div class="note">تحلیل تکنیکال آموزشی و شبیه‌سازی‌شده است؛ سیگنال، سفارش یا توصیه مالی نیست. سطوح صرفاً برای تمرین و بررسی در محیط دمو هستند. *سطوح نمونه بر اساس ATR.</div>
+<nav><div><button class="on" data-p="home">🏠<br>تحلیل</button><button data-p="hist">🕘<br>تاریخچه</button><button data-p="set">⚙️<br>تنظیمات</button></div></nav>
+<script src="./config.js"></script>
+<script>
+"use strict";
+const S={sym:"XAUUSD",tf:"1min",sound:true,push:false,st:{"EMA Cross":true,"RSI Pullback":true,"Bollinger":false,"Breakout":true},hist:[]};
+const SYMBOLS={XAUUSD:"XAU/USD",EURUSD:"EUR/USD"},INTERVALS={"1min":60,"5min":300,"15min":900,"30min":1800,"1h":3600,"4h":14400,"1day":86400};
+let candles=[],lastAnalysis=null,cache={},busy=false,lastSignalKey="";
+const $=id=>document.getElementById(id);
+try{const saved=JSON.parse(localStorage.getItem("hasan_pro")||"null");if(saved){S.st=saved.st||S.st;S.hist=saved.hist||[];S.sound=saved.sound!==false;S.push=!!saved.push}}catch{}
+function save(){localStorage.setItem("hasan_pro",JSON.stringify({st:S.st,hist:S.hist.slice(0,100),sound:S.sound,push:S.push}))}
+function decimals(){return S.sym==="XAUUSD"?2:5}
+function fmt(v){return Number(v).toLocaleString("en-US",{minimumFractionDigits:decimals(),maximumFractionDigits:decimals()})}
+function beep(){try{const c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.frequency.value=740;o.connect(g);g.connect(c.destination);g.gain.setValueAtTime(.12,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.35);o.start();o.stop(c.currentTime+.35)}catch{}}
+function setStatus(text,color){$("mkt").innerHTML='<span class="chip" style="color:'+color+'">'+text+'</span>'}
+function renderHistory(){$("hist").innerHTML=S.hist.length?S.hist.map(h=>'<div class="h"><b style="color:'+(h.d==="BUY"?"var(--buy)":h.d==="SELL"?"var(--sell)":"var(--gold)")+'">'+h.d+'</b><span class="l">'+h.s+' '+h.tf+' · '+h.p+'</span><span class="mut">'+h.score+'% · '+h.time+'</span></div>').join(""):'<div class="mut">هنوز تحلیلی ثبت نشده.</div>'}
+function renderStrategies(){$("strats").innerHTML=Object.keys(S.st).map(k=>'<div class="sw"><span>'+k+'</span><button class="tg '+(S.st[k]?"on":"")+'" data-s="'+k+'"></button></div>').join("")}
+function ema(values,n){const k=2/(n+1);let e=values[0];return values.map((v,i)=>i?(e=v*k+e*(1-k)):v)}
+function rsi(values,n=14){let out=Array(values.length).fill(50),gain=0,loss=0;for(let i=1;i<values.length;i++){let d=values[i]-values[i-1];if(i<=n){gain+=Math.max(d,0)/n;loss+=Math.max(-d,0)/n}else{gain=(gain*(n-1)+Math.max(d,0))/n;loss=(loss*(n-1)+Math.max(-d,0))/n}if(i>=n)out[i]=loss===0?100:100-100/(1+gain/loss)}return out}
+function atr(data,n=14){let start=Math.max(1,data.length-n),sum=0,count=0;for(let i=start;i<data.length;i++){let c=data[i],p=data[i-1];sum+=Math.max(c.h-c.l,Math.abs(c.h-p.c),Math.abs(c.l-p.c));count++}return count?sum/count:0}
+function analyze(data){if(data.length<35)return {d:"WAIT",score:0,why:["دیتای کافی نیست"],p:data.at(-1)?.c||0,sl:0,tp:0};const close=data.map(x=>x.c),e9=ema(close,9),e21=ema(close,21),rs=rsi(close),i=close.length-1,p=close[i],a=atr(data);let votes=[];
+ if(S.st["EMA Cross"]){if(e9[i]>e21[i]&&e9[i-1]<=e21[i-1])votes.push(["BUY","تقاطع EMA"]);else if(e9[i]<e21[i]&&e9[i-1]>=e21[i-1])votes.push(["SELL","تقاطع EMA"])}
+ if(S.st["RSI Pullback"]){if(e9[i]>e21[i]&&rs[i-1]<40&&rs[i]>=40)votes.push(["BUY","بازگشت RSI"]);if(e9[i]<e21[i]&&rs[i-1]>60&&rs[i]<=60)votes.push(["SELL","بازگشت RSI"])}
+ if(S.st["Breakout"]&&data.length>=22){let w=data.slice(-21,-1),hi=Math.max(...w.map(x=>x.h)),lo=Math.min(...w.map(x=>x.l));if(p>hi)votes.push(["BUY","شکست محدوده"]);if(p<lo)votes.push(["SELL","شکست محدوده"])}
+ if(S.st["Bollinger"]&&close.length>=21){let w=close.slice(-20),m=w.reduce((x,y)=>x+y,0)/20,sd=Math.sqrt(w.reduce((x,y)=>x+(y-m)**2,0)/20),prev=close[i-1];if(prev<m-2*sd&&p>=m-2*sd)votes.push(["BUY","باند بولینگر"]);if(prev>m+2*sd&&p<=m+2*sd)votes.push(["SELL","باند بولینگر"])}
+ const buys=votes.filter(v=>v[0]==="BUY"),sells=votes.filter(v=>v[0]==="SELL");let d=buys.length>sells.length?"BUY":sells.length>buys.length?"SELL":"WAIT";let score=d==="WAIT"?0:Math.min(90,50+votes.filter(v=>v[0]===d).length*12+( (d==="BUY")=== (e9[i]>e21[i])?8:0));let dir=d==="BUY"?1:-1;
+ return {d,score,why:votes.map(v=>v[1]),p,sl:d==="WAIT"?0:p-dir*1.5*a,tp:d==="WAIT"?0:p+dir*3*a,rsi:rs[i],trend:e9[i]>e21[i]?"صعودی":"نزولی",atr:a}
+}
+function show(a){$("sigdir").textContent=a.d;$("sigdir").className="badge "+a.d;$("sigsym").textContent=S.sym+" · "+S.tf;$("e").textContent=fmt(a.p);$("sl").textContent=a.sl?fmt(a.sl):"—";$("tp").textContent=a.tp?fmt(a.tp):"—";$("str").textContent=a.score+"٪";$("bar").style.width=a.score+"%";$("why").textContent=(a.why.length?a.why.join(" + "):"توافق کافی برای جهت مشخص وجود ندارد")+" · RSI "+(a.rsi?a.rsi.toFixed(1):"—")+" · روند "+(a.trend||"—");$("sigtime").textContent=new Date().toLocaleTimeString("fa-IR");lastAnalysis=a;drawChart()}
+function drawChart(){const cv=$("ch"),W=cv.clientWidth,H=250,r=devicePixelRatio||1;if(!W||!candles.length)return;cv.width=W*r;cv.height=H*r;let ctx=cv.getContext("2d");ctx.scale(r,r);const view=candles.slice(-60);let hi=Math.max(...view.map(c=>c.h)),lo=Math.min(...view.map(c=>c.l));if(lastAnalysis&&lastAnalysis.d!=="WAIT"){hi=Math.max(hi,lastAnalysis.tp);lo=Math.min(lo,lastAnalysis.sl)}let pad=(hi-lo)*.08||.01;hi+=pad;lo-=pad;const plotW=W-62;const y=v=>8+(hi-v)/(hi-lo)*(H-16);ctx.fillStyle="#0d0c0b";ctx.fillRect(0,0,W,H);ctx.strokeStyle="#1e1b14";ctx.fillStyle="#9a9079";ctx.font="10px sans-serif";for(let j=0;j<5;j++){let v=lo+(hi-lo)*j/4,yy=y(v);ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(plotW,yy);ctx.stroke();ctx.fillText(fmt(v),plotW+4,yy+3)}
+const cw=plotW/view.length;view.forEach((c,i)=>{let x=i*cw+cw/2,col=c.c>=c.o?"#22c55e":"#ef4444";ctx.strokeStyle=col;ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(x,y(c.h));ctx.lineTo(x,y(c.l));ctx.stroke();ctx.fillRect(x-cw*.32,y(Math.max(c.o,c.c)),cw*.64,Math.max(1,Math.abs(y(c.o)-y(c.c))))});
+if(lastAnalysis&&lastAnalysis.d!=="WAIT"){for(const [v,col,label] of [[lastAnalysis.p,"#d4af37","P"],[lastAnalysis.tp,"#22c55e","TP"],[lastAnalysis.sl,"#ef4444","SL"]]){let yy=y(v);ctx.strokeStyle=col;ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(plotW,yy);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle=col;ctx.fillRect(plotW,yy-8,62,16);ctx.fillStyle="#000";ctx.fillText(label,plotW+5,yy+3)}}}
+function alertAnalysis(a){if(S.sound)beep();if(navigator.vibrate)navigator.vibrate(120);if(S.push&&"Notification"in window&&Notification.permission==="granted")new Notification("HASAN AI · تحلیل آموزشی",{body:a.d+" "+S.sym+" · امتیاز "+a.score+"٪"})}
+async function load(force=false){if(busy)return;let cacheKey=S.sym+S.tf,old=cache[cacheKey];if(old&&!force&&Date.now()-old.ts<25000){candles=old.data;applyData(old.data);return}busy=true;$("refresh").textContent="در حال دریافت…";
+ try{if(!window.HASAN_API_KEY||window.HASAN_API_KEY==="PASTE_YOUR_EXISTING_KEY_HERE")throw new Error("کلید API را در config.js وارد کن");let url="https://api.twelvedata.com/time_series?symbol="+encodeURIComponent(SYMBOLS[S.sym])+"&interval="+S.tf+"&outputsize=120&order=ASC&timezone=UTC&apikey="+encodeURIComponent(window.HASAN_API_KEY);let res=await fetch(url);let j=await res.json();if(!j.values)throw new Error(j.message||j.status||"پاسخ نامعتبر API");let d=j.values.map(x=>({t:x.datetime,o:+x.open,h:+x.high,l:+x.low,c:+x.close}));cache[cacheKey]={ts:Date.now(),data:d};candles=d;applyData(d)
+ }catch(e){setStatus("دریافت ناموفق: "+e.message,"var(--sell)");if(old){candles=old.data;applyData(old.data)}}finally{busy=false;$("refresh").textContent="دریافت/تحلیل دوباره"}}
+function applyData(d){if(!d.length)return;let last=d[d.length-1];$("price").textContent=fmt(last.c);$("clock").textContent=new Date().toLocaleTimeString("fa-IR");const a=analyze(d);$("mkt").innerHTML='<span class="chip">روند: '+(a.trend||"—")+'</span><span class="chip">RSI: '+(a.rsi?a.rsi.toFixed(1):"—")+'</span><span class="chip">دیتا: '+d.length+' کندل</span>';show(a);let k=S.sym+"|"+S.tf+"|"+last.t+"|"+a.d;if(a.d!=="WAIT"&&k!==lastSignalKey){lastSignalKey=k;S.hist.unshift({d:a.d,s:S.sym,tf:S.tf,p:fmt(a.p),score:a.score,time:new Date().toLocaleTimeString("fa-IR")});S.hist=S.hist.slice(0,100);save();renderHistory();alertAnalysis(a)}}
+document.addEventListener("click",e=>{let b=e.target.closest("button");if(!b)return;if(b.dataset.p){document.querySelectorAll(".pane").forEach(p=>p.classList.remove("on"));$("p-"+b.dataset.p).classList.add("on");document.querySelectorAll("nav button").forEach(n=>n.classList.toggle("on",n===b))}
+else if(b.parentNode.id==="sym"||b.parentNode.id==="tf"){[...b.parentNode.children].forEach(x=>x.classList.toggle("on",x===b));if(b.parentNode.id==="sym")S.sym=b.dataset.v;else S.tf=b.dataset.v;lastAnalysis=null;load(true)}
+else if(b.dataset.s){S.st[b.dataset.s]=!S.st[b.dataset.s];b.classList.toggle("on");save();if(candles.length)applyData(candles)}
+else if(b.dataset.k){S[b.dataset.k]=!S[b.dataset.k];b.classList.toggle("on",S[b.dataset.k]);save();if(b.dataset.k==="push"&&S.push&&"Notification"in window&&Notification.permission==="default")Notification.requestPermission()}
+else if(b.id==="refresh")load(true);else if(b.id==="beep")beep();else if(b.id==="clearhist"){S.hist=[];save();renderHistory()}});
+renderStrategies();renderHistory();document.querySelector('[data-k="sound"]').classList.toggle("on",S.sound);document.querySelector('[data-k="push"]').classList.toggle("on",S.push);
+setInterval(()=>{if(!document.hidden)load(false)},30000);window.addEventListener("resize",drawChart);
+if("serviceWorker"in navigator)navigator.serviceWorker.register("./sw.js").catch(()=>{});
+load();
+</script>
+</body></html>
