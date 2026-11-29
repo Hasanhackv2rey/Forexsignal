@@ -1,3 +1,4 @@
 // کلید فعلی Twelve Data خودتان را فقط در این فایل وارد کنید.
 // API و endpoint تغییری نکرده‌اند. توجه: کلید در سایت عمومی قابل مشاهده خواهد بود.
-window.HASAN_API_KEY = "PASTE_YOUR_EXISTING_KEY_HERE";
+window.HASAN_API_KEY = "12c76ac54b784c328f338502a62080b2";
+
