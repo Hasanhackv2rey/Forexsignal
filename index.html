@@ -61,7 +61,7 @@ canvas{width:100%;height:320px;display:block;background:#0f0f12;border:1px solid
 </div>
 
 <h2>چارت زنده و پیش‌بینی یک ساعت آینده (M30)</h2>
-<canvas id="cv" style="height:340px"></canvas>
+<div id="chartscroll" style="width:100%;overflow-x:auto;overflow-y:hidden;border:1px solid #2a2a30;border-radius:12px;background:#0b0b0d"><canvas id="cv" style="height:340px;display:block;max-width:none"></canvas></div>
 <div class="leg">سمت راست خط جداکننده: بازار فعلی · سمت چپ خط جداکننده: سناریوی پیش‌بینی دو کندل آینده · کندل‌های آینده تخمینی‌اند و داده واقعی نیستند.</div>
 <div class="card" id="forecastbox" style="margin-top:8px"><div class="k">جهت احتمالی یک ساعت آینده</div><div class="v" style="direction:rtl;text-align:right">در انتظار داده بازار...</div></div>
 
@@ -329,12 +329,16 @@ function render(){
  chart()}
 function chart(){
  const c=$('cv'),b=S.m30;if(!c)return;
- const dpr=window.devicePixelRatio||1,W=c.clientWidth||320,H=c.clientHeight||340;
+ const dpr=window.devicePixelRatio||1,H=c.clientHeight||340;
+ // 500 real M30 candles: allocate a readable horizontal slot for every candle.
+ const HIST_COUNT=Math.min(500,b.length), SLOT=7, FUTURE_WIDTH=210;
+ const W=Math.max(c.parentElement.clientWidth||320,HIST_COUNT*SLOT+FUTURE_WIDTH+70);
+ c.style.width=W+'px';
  c.width=Math.max(1,Math.floor(W*dpr));c.height=Math.max(1,Math.floor(H*dpr));
  const x=c.getContext('2d');if(!x)return;x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);
  if(b.length<2){x.fillStyle='#8a8a93';x.font='14px Tahoma';x.textAlign='center';x.fillText('داده‌ی کندل برای رسم چارت دریافت نشده',W/2,H/2);return;}
  const n=b.length,cl=b.map(k=>k.c),e50=n>=50?ema(cl,50):null,e200=n>=C.TREND_EMA?ema(cl,C.TREND_EMA):null;
- const N=Math.min(42,n),hist=b.slice(-N),last=hist[hist.length-1],atr=Math.max(atrSma(b,14)||0,(last.h-last.l)||0.01);
+ const N=Math.min(500,n),hist=b.slice(-N),last=hist[hist.length-1],atr=Math.max(atrSma(b,14)||0,(last.h-last.l)||0.01);
  // Forecast is a clearly-labelled model scenario, not observed future market data.
  let score=LAST.view&&Number.isFinite(LAST.view.score)?LAST.view.score:0;
  const mom=cl.length>=9?cl[cl.length-1]-cl[cl.length-9]:0;
@@ -353,25 +357,26 @@ function chart(){
  const plan=LAST.plan&&LAST.plan.ok?LAST.plan:null;if(plan)[plan.en,plan.sl,plan.tp].forEach(q=>{lo=Math.min(lo,q);hi=Math.max(hi,q)});
  const mg=(hi-lo)*.08||atr*.2;lo-=mg;hi+=mg;
  const top=18,bottom=H-28,ph=bottom-top,Y=q=>bottom-(q-lo)/(hi-lo)*ph;
- const divider=Math.round(W*.63),left=8,right=W-52,actualW=divider-18,futureW=W-divider-58;
+ const actualW=N*SLOT,divider=actualW+22,left=8,right=W-52,futureW=W-divider-58;
  // grid and price scale
  x.font='10px Tahoma';x.textAlign='left';
  for(let i=0;i<=4;i++){const q=lo+(hi-lo)*i/4,y=Y(q);x.strokeStyle='#222228';x.beginPath();x.moveTo(6,y);x.lineTo(W-48,y);x.stroke();x.fillStyle='#92929b';x.fillText(q.toFixed(2),W-44,y+3)}
  // Actual candles on the left of the separator
- const gap=actualW/N,cw=Math.max(2,Math.min(9,gap*.56));
+ const gap=actualW/N,cw=Math.max(2,Math.min(6,gap*.62));
  hist.forEach((k,i)=>{const cx=10+i*gap+gap/2,up=k.c>=k.o,col=up?'#2ecc71':'#ff6268';x.strokeStyle=col;x.fillStyle=col;x.lineWidth=1.2;x.beginPath();x.moveTo(cx,Y(k.h));x.lineTo(cx,Y(k.l));x.stroke();const y1=Y(Math.max(k.o,k.c)),y2=Y(Math.min(k.o,k.c));x.fillRect(cx-cw/2,y1,cw,Math.max(1,y2-y1));});
  const drawLine=(arr,col)=>{if(!arr)return;x.strokeStyle=col;x.lineWidth=1.5;x.beginPath();let begun=false;arr.slice(-N).forEach((q,i)=>{if(!Number.isFinite(q))return;const px=10+i*gap+gap/2,py=Y(q);if(!begun){x.moveTo(px,py);begun=true}else x.lineTo(px,py)});if(begun)x.stroke();};
  drawLine(e50,'#d4af37');drawLine(e200,'#5aa9ff');
  // separator between observed history and forecast
  x.save();x.setLineDash([5,5]);x.strokeStyle='#d4af37';x.lineWidth=1.5;x.beginPath();x.moveTo(divider,top-5);x.lineTo(divider,bottom+4);x.stroke();x.restore();
- x.fillStyle='#d4af37';x.font='bold 10px Tahoma';x.textAlign='center';x.fillText('پیش‌بینی',divider+(W-divider-48)/2,12);
- x.fillStyle='#8a8a93';x.fillText('بازار فعلی',Math.max(42,divider/2),12);
+ x.fillStyle='#d4af37';x.font='bold 10px Tahoma';x.textAlign='center';x.fillText('سناریوی نمایشی آینده',divider+(W-divider-48)/2,12);
+ x.fillStyle='#8a8a93';x.fillText('۵۰۰ کندل واقعی بازار',Math.max(42,divider/2),12);
  // Projected two M30 candles on the right, with dashed outlines to distinguish them.
  const fx0=divider+12,fg=futureW/2,fw=Math.max(5,Math.min(13,fg*.34));
  proj.forEach((k,i)=>{const cx=fx0+i*fg+fg/2,up=k.c>=k.o,col=up?'#2ecc71':'#ff6268';x.save();x.setLineDash([3,3]);x.strokeStyle=col;x.lineWidth=1.6;x.beginPath();x.moveTo(cx,Y(k.h));x.lineTo(cx,Y(k.l));x.stroke();const y1=Y(Math.max(k.o,k.c)),y2=Y(Math.min(k.o,k.c));x.strokeRect(cx-fw/2,y1,fw,Math.max(2,y2-y1));x.restore();x.fillStyle='#92929b';x.font='9px Tahoma';x.textAlign='center';x.fillText(i===0?'+۳۰دقیقه':'+۶۰دقیقه',cx,bottom+17)});
  // Current price reference line
  x.save();x.setLineDash([3,4]);x.strokeStyle='#d4af37';x.beginPath();x.moveTo(6,Y(last.c));x.lineTo(W-50,Y(last.c));x.stroke();x.restore();
  if(plan){const lv=(q,col)=>{const y=Y(q);x.save();x.setLineDash([4,4]);x.strokeStyle=col;x.beginPath();x.moveTo(6,y);x.lineTo(W-50,y);x.stroke();x.restore()};lv(plan.sl,'#ff6268');lv(plan.tp,'#2ecc71')}
+ const scroll=$('chartscroll');if(scroll&&scroll.dataset.ready!=='1'){scroll.scrollLeft=scroll.scrollWidth;scroll.dataset.ready='1';}
  const fb=$('forecastbox');if(fb){const label=side==='BUY'?'صعودی':side==='SELL'?'نزولی':'خنثی / نامشخص',color=side==='BUY'?'#2ecc71':side==='SELL'?'#ff6268':'#d4af37';
   fb.innerHTML=`<div class="k">جهت احتمالی یک ساعت آینده</div><div style="font-size:20px;font-weight:bold;color:${color};margin:5px 0">${label}</div><div class="why">قیمت مبنا: ${f2(base)} · سناریوی دو کندل M30 · قدرت هم‌جهتی داده‌ها: ${strength}/5<br>این نمایش پیش‌بینی قطعی یا احتمال آماری نیست؛ کندل‌های خط‌چین سمت راست برآورد الگوریتمی‌اند، نه قیمت‌های واقعی آینده.</div>`}
 }
