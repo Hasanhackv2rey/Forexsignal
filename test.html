@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HASAN test</title>
+<style>body{font:15px/1.7 -apple-system,Arial;background:#fff;color:#000;padding:16px}.ok{color:#0a0}.bad{color:#c00}pre{white-space:pre-wrap;word-break:break-all;background:#eee;padding:8px;border-radius:8px}</style></head><body>
+<h3>HASAN diagnostic</h3><div id="o">running...</div>
+<script>
+const o=document.getElementById('o'),R=[];
+const T=[
+ ['1. biquote price','https://biquote.io/api/XAUUSD'],
+ ['2. biquote candles M30','https://biquote.io/api/XAUUSD/ohlc?interval=30m&limit=500'],
+ ['3. biquote candles M1','https://biquote.io/api/XAUUSD/ohlc?interval=1m&limit=700'],
+ ['4. news calendar','https://nfs.faireconomy.media/ff_calendar_thisweek.json'],
+ ['5. Actions data file','https://raw.githubusercontent.com/Hasanhackv2rey/Forexsignal/data/panel_data.json?t='+Date.now()],
+ ['6. panel page on this site','index.html?t='+Date.now()],
+];
+function show(){o.innerHTML=R.map(r=>`<div><b>${r[0]}</b>: <span class="${r[1]?'ok':'bad'}">${r[1]?'OK':'FAIL'}</span><pre>${r[2]}</pre></div>`).join('')}
+(async()=>{
+ for(const [n,u] of T){
+  const ac=new AbortController(),t=setTimeout(()=>ac.abort(),10000);
+  try{const r=await fetch(u,{cache:'no-store',signal:ac.signal});const x=await r.text();clearTimeout(t);
+   let info='HTTP '+r.status+' · '+x.length+' bytes';
+   if(n.startsWith('2')||n.startsWith('3')){try{const j=JSON.parse(x);info+=' · bars: '+((j.bars||[]).length)+' · keys: '+Object.keys(j).join(',')}catch(e){info+=' · not JSON: '+x.slice(0,80)}}
+   if(n.startsWith('5')){try{const j=JSON.parse(x);info+=' · m30: '+j.m30.length+' · m1: '+j.m1.length+' · generated: '+j.generated}catch(e){info+=' · '+x.slice(0,80)}}
+   if(n.startsWith('6'))info+=' · contains "v3": '+x.includes('· v3')+' · has fallback: '+x.includes('panel_data.json');
+   R.push([n,r.ok,info])}
+  catch(e){clearTimeout(t);R.push([n,false,e.name==='AbortError'?'timeout (10s)':e.message])}
+  show()}
+ R.push(['done',true,'send a screenshot of this page']);show()})();
+</script></body></html>
