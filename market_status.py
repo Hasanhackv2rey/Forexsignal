@@ -48,8 +48,8 @@ NEWS_BEFORE_MIN = 30
 NEWS_AFTER_MIN = 30
 # ==================================================================
 
-FA_DIR = {"UP": "ØµØ¹ÙØ¯Û", "DOWN": "ÙØ²ÙÙÛ", "FLAT": "Ø®ÙØ«Û"}
-FA_VIEW = {"BULLISH": "ØµØ¹ÙØ¯Û", "BEARISH": "ÙØ²ÙÙÛ", "NEUTRAL": "Ø®ÙØ«Û"}
+FA_DIR = {"UP": "صعودی", "DOWN": "نزولی", "FLAT": "خنثی"}
+FA_VIEW = {"BULLISH": "صعودی", "BEARISH": "نزولی", "NEUTRAL": "خنثی"}
 
 
 # ---------------------------- HTTP ----------------------------
@@ -162,22 +162,22 @@ def market_view(bars):
     score, why = 0, []
     if e50 > e200:
         score += 1
-        why.append("EMA50 Ø¨Ø§ÙØ§Û EMA200 (Ø±ÙÙØ¯ Ú©ÙÛ ØµØ¹ÙØ¯Û)")
+        why.append("EMA50 بالای EMA200 (روند کلی صعودی)")
     else:
         score -= 1
-        why.append("EMA50 Ø²ÛØ± EMA200 (Ø±ÙÙØ¯ Ú©ÙÛ ÙØ²ÙÙÛ)")
+        why.append("EMA50 زیر EMA200 (روند کلی نزولی)")
     if c > e50:
         score += 1
-        why.append("ÙÛÙØª Ø¨Ø§ÙØ§Û EMA50")
+        why.append("قیمت بالای EMA50")
     else:
         score -= 1
-        why.append("ÙÛÙØª Ø²ÛØ± EMA50")
+        why.append("قیمت زیر EMA50")
     if r > 55:
         score += 1
-        why.append(f"RSI = {r:.0f} (ÙØ¯Ø±Øª Ø®Ø±ÛØ¯Ø§Ø±Ø§Ù)")
+        why.append(f"RSI = {r:.0f} (قدرت خریداران)")
     elif r < 45:
         score -= 1
-        why.append(f"RSI = {r:.0f} (ÙØ¯Ø±Øª ÙØ±ÙØ´ÙØ¯Ú¯Ø§Ù)")
+        why.append(f"RSI = {r:.0f} (قدرت فروشندگان)")
     label = "BULLISH" if score >= 2 else ("BEARISH" if score <= -2 else "NEUTRAL")
     return dict(label=label, score=score, why=why, rsi=r)
 
@@ -338,30 +338,30 @@ def send_telegram(message):
 
 # ---------------------------- messages ----------------------------
 def fmt_signal(name, tf, side, entry, sl, tp, view, extra, news_note):
-    arrow = "ð¢ Ø®Ø±ÛØ¯ (BUY)" if side == "BUY" else "ð´ ÙØ±ÙØ´ (SELL)"
+    arrow = "🟢 خرید (BUY)" if side == "BUY" else "🔴 فروش (SELL)"
     lines = [
-        f"ð¨ HASAN AI | {name}",
+        f"🚨 HASAN AI | {name}",
         "",
-        f"ð ÙÙØ§Ø¯: {SYMBOL}   â± ØªØ§ÛÙâÙØ±ÛÙ: {tf}",
-        f"ð Ø¬ÙØª: {arrow}",
+        f"📌 نماد: {SYMBOL}   ⏱ تایم‌فریم: {tf}",
+        f"📈 جهت: {arrow}",
         "",
-        f"ð¯ ÙØ±ÙØ¯: {entry:.2f}",
-        f"ð Ø­Ø¯ Ø¶Ø±Ø±: {sl:.2f}  ({abs(entry - sl):.2f}$)",
-        f"ð° Ø­Ø¯ Ø³ÙØ¯: {tp:.2f}  ({abs(tp - entry):.2f}$)",
+        f"🎯 ورود: {entry:.2f}",
+        f"🛑 حد ضرر: {sl:.2f}  ({abs(entry - sl):.2f}$)",
+        f"💰 حد سود: {tp:.2f}  ({abs(tp - entry):.2f}$)",
         "",
-        f"ð§­ Ø±ÙÙØ¯ Ø¨Ø§Ø²Ø§Ø±: {FA_VIEW.get(view['label'], '-')} (Ø§ÙØªÛØ§Ø² {view['score']:+d})",
+        f"🧭 روند بازار: {FA_VIEW.get(view['label'], '-')} (امتیاز {view['score']:+d})",
     ]
-    lines += [f"â¢ {w}" for w in view["why"]]
+    lines += [f"• {w}" for w in view["why"]]
     lines += ["", extra]
     if news_note:
         lines += ["", news_note]
     return "\n".join(lines)
 
 
-TRAIL_BO = ("ð Ø­Ø¯ Ø¶Ø±Ø± ÙØªØ­Ø±Ú© Ø¯ÙØ§Ø±Û (Ø¨Ø±Ø§Û Û°.Û°Û± ÙØ§Øª): Ø¯Ø± +5$ Ø³ÙØ¯Ø 2$ ÙÙÙØ "
-            "Ø¨Ù Ø§Ø²Ø§Û ÙØ± 2$ Ø³ÙØ¯ Ø¨ÛØ´ØªØ±Ø 2$ Ø¯ÛÚ¯Ø± ÙÙÙ Ø´ÙØ¯.")
-TRAIL_HT = ("ð ÙÙÙ Ø³ÙØ¯ (Ø¨Ø±Ø§Û Û°.Û°Û± ÙØ§Øª): +2$ â SL Ø±ÙÛ ÙØ±ÙØ¯Ø +4$ â ÙÙÙ 2$Ø +6$ â ÙÙÙ 4$ ... ØªØ§ TP.")
-DISCLAIMER = "â ï¸ Ø³ÛÚ¯ÙØ§Ù Ø®ÙØ¯Ú©Ø§Ø± ØªÚ©ÙÛÚ©Ø§Ù Ø§Ø³ØªØ Ø§Ø³Ù¾Ø±Ø¯ Ù Ø§Ø¬Ø±Ø§ Ø±Ø§ ÙØ¨Ù Ø§Ø² ÙØ¹Ø§ÙÙÙ Ø¨Ø±Ø±Ø³Û Ú©ÙÛØ¯."
+TRAIL_BO = ("🔒 حد ضرر متحرک دلاری (برای ۰.۰۱ لات): در +5$ سود، 2$ قفل؛ "
+            "به ازای هر 2$ سود بیشتر، 2$ دیگر قفل شود.")
+TRAIL_HT = ("🔒 قفل سود (برای ۰.۰۱ لات): +2$ → SL روی ورود، +4$ → قفل 2$، +6$ → قفل 4$ ... تا TP.")
+DISCLAIMER = "⚠️ سیگنال خودکار تکنیکال است؛ اسپرد و اجرا را قبل از معامله بررسی کنید."
 
 
 def upcoming_note(events, now):
@@ -372,7 +372,7 @@ def upcoming_note(events, now):
     mins = (e["t"] - now).total_seconds() / 60
     if mins > 360:
         return ""
-    return f"ð Ø®Ø¨Ø± ÙÙÙ Ø¨Ø¹Ø¯Û: {e['title']} ØªØ§ {int(mins // 60)} Ø³Ø§Ø¹Øª Ù {int(mins % 60)} Ø¯ÙÛÙÙ Ø¯ÛÚ¯Ø±"
+    return f"📅 خبر مهم بعدی: {e['title']} تا {int(mins // 60)} ساعت و {int(mins % 60)} دقیقه دیگر"
 
 
 # ---------------------------- main ----------------------------
@@ -421,24 +421,24 @@ def main():
                 key = ev["t"].isoformat() + "|" + ev["title"]
                 a = gold_move(m1, m30) if (m1 and m30) else None
                 vfa = FA_VIEW.get(view["label"], "-") if view else "-"
-                mv = (f"Ø­Ø±Ú©Øª Û³Û° Ø¯ÙÛÙÙâÛ Ø§Ø®ÛØ± Ø·ÙØ§: {FA_DIR[a['direction']]} ({a['move']:+.2f}$)Ø "
-                      f"ÙÙØ³Ø§Ù {a['range_atr']:.2f} Ø¨Ø±Ø§Ø¨Ø± ATR") if a else "Ø¯Ø§Ø¯ÙâÛ Û± Ø¯ÙÛÙÙâØ§Û Ø¯Ø± Ø¯Ø³ØªØ±Ø³ ÙÛØ³Øª"
+                mv = (f"حرکت ۳۰ دقیقه‌ی اخیر طلا: {FA_DIR[a['direction']]} ({a['move']:+.2f}$)، "
+                      f"نوسان {a['range_atr']:.2f} برابر ATR") if a else "داده‌ی ۱ دقیقه‌ای در دسترس نیست"
                 if dm > 0:
                     once_send(f"news|{key}|pre", "1",
-                              f"â ï¸ Ø®Ø¨Ø± ÙÙÙ Ø¯ÙØ§Ø± ØªØ§ Ø­Ø¯ÙØ¯ {max(1, round(dm))} Ø¯ÙÛÙÙ Ø¯ÛÚ¯Ø±\n"
-                              f"{ev['title']} | Ù¾ÛØ´âØ¨ÛÙÛ: {ev['forecast']} | ÙØ¨ÙÛ: {ev['previous']}\n"
-                              f"Ø±ÙÙØ¯ Ø¨Ø§Ø²Ø§Ø±: {vfa}\n{mv}\n"
-                              f"Ø³ÛÚ¯ÙØ§Ù Ø¬Ø¯ÛØ¯ ØªØ§ {NEWS_AFTER_MIN} Ø¯ÙÛÙÙ Ø¨Ø¹Ø¯ Ø§Ø² Ø®Ø¨Ø± ÙØªÙÙÙ Ø§Ø³Øª.")
+                              f"⚠️ خبر مهم دلار تا حدود {max(1, round(dm))} دقیقه دیگر\n"
+                              f"{ev['title']} | پیش‌بینی: {ev['forecast']} | قبلی: {ev['previous']}\n"
+                              f"روند بازار: {vfa}\n{mv}\n"
+                              f"سیگنال جدید تا {NEWS_AFTER_MIN} دقیقه بعد از خبر متوقف است.")
                     if a:
                         state[f"news|{key}|price"] = f"{a['price']:.2f}"
                 else:
                     pre = state.get(f"news|{key}|price")
                     since = f"{a['price'] - float(pre):+.2f}$" if (a and pre) else "-"
                     once_send(f"news|{key}|t0", "1",
-                              f"ð Ø®Ø¨Ø± ÙÙØªØ´Ø± Ø´Ø¯: {ev['title']}\n"
-                              f"ÙÙØ¯Ø§Ø± ÙØ§ÙØ¹Û Ø±Ø§ Ø¯Ø± ØªÙÙÛÙ Ø¨Ø¨ÛÙÛØ¯ | Ù¾ÛØ´âØ¨ÛÙÛ: {ev['forecast']} | ÙØ¨ÙÛ: {ev['previous']}\n"
-                              f"ØªØºÛÛØ± ÙÛÙØª Ø·ÙØ§ Ø§Ø² ÙØ´Ø¯Ø§Ø± ÙØ¨ÙÛ: {since}\n{mv}\n"
-                              f"Ø±ÙÙØ¯ Ø¨Ø§Ø²Ø§Ø±: {vfa}\nØ³ÛÚ¯ÙØ§Ù Ø¬Ø¯ÛØ¯ ØªØ§ {NEWS_AFTER_MIN} Ø¯ÙÛÙÙâÛ Ø¯ÛÚ¯Ø± ÙØªÙÙÙ ÙÛâÙØ§ÙØ¯.")
+                              f"🔔 خبر منتشر شد: {ev['title']}\n"
+                              f"مقدار واقعی را در تقویم ببینید | پیش‌بینی: {ev['forecast']} | قبلی: {ev['previous']}\n"
+                              f"تغییر قیمت طلا از هشدار قبلی: {since}\n{mv}\n"
+                              f"روند بازار: {vfa}\nسیگنال جدید تا {NEWS_AFTER_MIN} دقیقه‌ی دیگر متوقف می‌ماند.")
             else:
                 # window just ended -> tell once
                 for e in events:
@@ -446,7 +446,7 @@ def main():
                     if NEWS_AFTER_MIN < mins_after <= NEWS_AFTER_MIN + 15:
                         k = e["t"].isoformat() + "|" + e["title"]
                         if f"news|{k}|t0" in state:
-                            once_send(f"news|{k}|end", "1", "â Ø¨Ø§Ø²ÙâÛ Ø®Ø¨Ø± ØªÙØ§Ù Ø´Ø¯Ø Ø³ÛÚ¯ÙØ§ÙâÙØ§ Ø¯ÙØ¨Ø§Ø±Ù ÙØ¹Ø§Ù ÙØ³ØªÙØ¯.")
+                            once_send(f"news|{k}|end", "1", "✅ بازه‌ی خبر تمام شد؛ سیگنال‌ها دوباره فعال هستند.")
         except Exception as exc:
             errors.append(f"news agent: {exc}")
 
@@ -484,10 +484,10 @@ def main():
                     d = info["atr"] * SL_ATR
                     sl = entry - d if side == "BUY" else entry + d
                     tp = entry + info["atr"] * TP_ATR if side == "BUY" else entry - info["atr"] * TP_ATR
-                    extra = (f"ð HASAN GOLD BREAKOUT V2.34: Ø¨Ø³ØªÙâØ´Ø¯Ù Ú©ÙØ¯Ù M30 Ø¨ÛØ±ÙÙ Ø§Ø² Ø³ÙÙ/Ú©Ù {BREAKOUT} Ú©ÙØ¯Ù ÙØ¨Ù "
-                             f"Ù Ø¯Ø± Ø³ÙØª Ø¯Ø±Ø³Øª EMA{TREND_EMA}\n"
+                    extra = (f"📐 HASAN GOLD BREAKOUT V2.34: بسته‌شدن کندل M30 بیرون از سقف/کف {BREAKOUT} کندل قبل "
+                             f"و در سمت درست EMA{TREND_EMA}\n"
                              f"ATR(14) = {info['atr']:.2f} | EMA200 = {info['ema200']:.2f} | "
-                             f"Ø§Ø³Ù¾Ø±Ø¯ = {spread:.2f}\n{TRAIL_BO}\nð Ú©ÙØ¯Ù: {info['candle'].isoformat()}\n{DISCLAIMER}")
+                             f"اسپرد = {spread:.2f}\n{TRAIL_BO}\n🕒 کندل: {info['candle'].isoformat()}\n{DISCLAIMER}")
                     once_send("bo:M30", fp, fmt_signal("GOLD BREAKOUT V2.34", "M30", side, entry, sl, tp, view, extra, note))
         except Exception as exc:
             errors.append(f"breakout: {exc}")
@@ -517,9 +517,9 @@ def main():
                     d = atr * HT_SL_ATR
                     sl = entry - d if side == "BUY" else entry + d
                     tp = entry + d * HT_RR if side == "BUY" else entry - d * HT_RR
-                    extra = (f"ð HalfTrend (Heikin Ashi M3Ø amplitude {HT_AMPLITUDE}Ø deviation {HT_CHANNEL_DEV}): "
-                             f"ØªØºÛÛØ± Ø±ÙÙØ¯ Ø±ÙÛ Ú©ÙØ¯Ù Ø¨Ø³ØªÙâØ´Ø¯Ù\nATR(14) M3 = {atr:.2f} | Ø§Ø³Ù¾Ø±Ø¯ = {spread:.2f}\n"
-                             f"{TRAIL_HT}\nð Ú©ÙØ¯Ù: {bar['t'].isoformat()}\n{DISCLAIMER}")
+                    extra = (f"📐 HalfTrend (Heikin Ashi M3، amplitude {HT_AMPLITUDE}، deviation {HT_CHANNEL_DEV}): "
+                             f"تغییر روند روی کندل بسته‌شده\nATR(14) M3 = {atr:.2f} | اسپرد = {spread:.2f}\n"
+                             f"{TRAIL_HT}\n🕒 کندل: {bar['t'].isoformat()}\n{DISCLAIMER}")
                     once_send("ht:M3", fp, fmt_signal("HALFTREND", "M3", side, entry, sl, tp, view, extra, note))
         except Exception as exc:
             errors.append(f"halftrend: {exc}")
