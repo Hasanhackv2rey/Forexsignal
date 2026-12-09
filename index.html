@@ -43,7 +43,7 @@ canvas{width:100%;height:320px;display:block;background:#0f0f12;border:1px solid
 .why{font-size:12px;color:var(--mut);line-height:1.9}
 </style></head><body>
 <header>
- <div><h1>HASAN AGENTS</h1><div class="sub"><span id="dot" class="dot off"></span><span id="state">در حال اتصال...</span> · XAUUSD · M30</div></div>
+ <div><h1>HASAN AGENTS</h1><div class="sub"><span id="dot" class="dot off"></span><span id="state">در حال اتصال...</span> · XAUUSD · M30 · v3</div></div>
  <span class="badge">فقط سیگنال</span>
 </header>
 <div class="sub" id="diag" style="margin-bottom:8px"></div>
@@ -97,6 +97,7 @@ const C={BREAKOUT:20,TREND_EMA:200,ATR_P:14,SL_ATR:0.5,TP_ATR:3,MAX_SPREAD:0.6,B
  NEWS_BEFORE:30,NEWS_AFTER:30,HT_A:2,HT_D:2,HT_SL:0.5,HT_RR:3,HT_MAX_AGE:9,HT_SCAN:3};
 const NAMES={scanner:['اسکنر','تشخیص شکست ۲۰ کندل + EMA200'],news:['اخبار','دیده‌بان خبر مهم دلار'],pattern:['کندل‌ها','الگوهای کندلی (چکش، اینگالف، دوجی...)'],exit:['خروج','حد ضرر و سود'],risk:['ریسک','تأیید یا رد سیگنال (اسپرد، خبر، تازگی)'],saver:['سیو سود','قفل سود (تریلینگ دلاری)'],halftrend:['هاف‌ترند','استراتژی HalfTrend (M3)'],timemachine:['ماشین زمان','تست روی تاریخچه']};
 const S={m30:[],m1:[],tick:null,news:[],newsOk:null,dataOk:false,agents:{},logs:[],tm:null,t0:{}};
+try{if('serviceWorker' in navigator)navigator.serviceWorker.getRegistrations().then(r=>r.forEach(x=>x.unregister())).catch(()=>{});if(window.caches)caches.keys().then(k=>k.forEach(n=>caches.delete(n)))}catch(e){}
 // ============================ helpers ============================
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -104,7 +105,9 @@ const f2=x=>(x==null||isNaN(x)?'-':Number(x).toFixed(2));
 function log(m){const d=new Date();S.logs.push(d.toISOString().slice(11,19)+' | '+m);if(S.logs.length>40)S.logs.shift()}
 function ag(n,st,msg){S.agents[n]={st,msg,t:Date.now()}}
 function pt(v){if(typeof v==='number')return new Date(v>1e11?v:v*1000);return new Date(v)}
-async function jget(u){const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
+async function jget(u){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),8000);
+ try{const r=await fetch(u,{cache:'no-store',signal:ac.signal});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}
+ catch(e){throw new Error(e.name==='AbortError'?'timeout (8s)':e.message)}finally{clearTimeout(tm)}}
 async function bars(iv,lim,min){
  const d=await jget(`${BASE}/api/${SYM}/ohlc?interval=${iv}&limit=${lim}`);
  const a=(d&&d.bars)||[];const now=Date.now();
@@ -277,7 +280,7 @@ function render(){
  // agents
  $('agents').innerHTML=Object.keys(NAMES).map(k=>{const a=S.agents[k]||{st:'idle',msg:'در انتظار',t:0},nm=NAMES[k];
   return `<div class="card ag"><div class="led ${a.st}"></div><div><b>${nm[0]}</b><div class="k">${nm[1]}</div><div class="m">${esc(a.msg)}</div></div></div>`}).join('');
- {const g=S.src==='file'&&S.gen?Math.round((Date.now()-new Date(S.gen))/60000):null;$('diag').textContent=S.cerr?'⚠️ کندل‌ها دریافت نشد — '+S.cerr:(S.src==='file'?`منبع کندل‌ها: فایل Actions (${g==null?'?':g} دقیقه پیش)`:'');$('diag').style.color=S.cerr?'#f5a623':'';}
+ {const g=S.src==='file'&&S.gen?Math.round((Date.now()-new Date(S.gen))/60000):null;$('diag').textContent=S.cerr?'⚠️ کندل‌ها دریافت نشد — '+S.cerr:(S.src==='file'?`منبع کندل‌ها: فایل Actions (${g==null?'?':g} دقیقه پیش)`:S.src==='direct'?'منبع کندل‌ها: مستقیم از biquote':'در حال دریافت کندل‌ها...');$('diag').style.color=S.cerr?'#f5a623':'';}
  $('log').textContent=S.logs.join('\n');$('log').scrollTop=1e9;
  chart()}
 function chart(){
