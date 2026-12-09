@@ -308,8 +308,8 @@ function render(){
  $('log').textContent=S.logs.join('\n');$('log').scrollTop=1e9;
  chart()}
 function chart(){
- const c=$('cv'),b=S.m30;if(b.length<C.TREND_EMA+5)return;
- const cl=b.map(x=>x.c),e50=ema(cl,50),e200=ema(cl,C.TREND_EMA),N=70,s=b.length-N,v=b.slice(s);
+ const c=$('cv'),b=S.m30;if(b.length<20)return;
+ const cl=b.map(x=>x.c),e50=b.length>=50?ema(cl,50):null,e200=b.length>=C.TREND_EMA?ema(cl,C.TREND_EMA):null,N=Math.min(70,b.length),s=b.length-N,v=b.slice(s);
  const dpr=devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight;c.width=W*dpr;c.height=H*dpr;const x=c.getContext('2d');x.scale(dpr,dpr);x.clearRect(0,0,W,H);
  const padR=60,padB=18,pw=W-padR,ph=H-padB;let lo=Math.min(...v.map(k=>k.l)),hi=Math.max(...v.map(k=>k.h));
  const p=LAST.plan&&LAST.plan.ok?LAST.plan:null;if(p)[p.en,p.sl,p.tp].forEach(q=>{lo=Math.min(lo,q);hi=Math.max(hi,q)});
@@ -317,8 +317,9 @@ function chart(){
  for(let i=0;i<=4;i++){const q=lo+(hi-lo)*i/4,y=Y(q);x.strokeStyle='#1d1d22';x.beginPath();x.moveTo(0,y);x.lineTo(pw,y);x.stroke();x.fillStyle='#8a8a93';x.fillText(q.toFixed(2),pw+4,y+3)}
  for(let i=0;i<N;i+=Math.ceil(N/5)){const d=new Date(v[i].t);x.fillStyle='#8a8a93';x.fillText(String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0'),i*cw,H-4)}
  v.forEach((k,i)=>{const cx=i*cw+cw/2,up=k.c>=k.o;x.strokeStyle=x.fillStyle=up?'#2ecc71':'#ff4d4f';x.beginPath();x.moveTo(cx,Y(k.h));x.lineTo(cx,Y(k.l));x.stroke();x.fillRect(cx-cw*0.35,Y(Math.max(k.o,k.c)),cw*0.7,Math.max(1,Math.abs(Y(k.o)-Y(k.c))))});
- const ln=(a,col)=>{x.strokeStyle=col;x.lineWidth=1.4;x.beginPath();a.slice(s).forEach((q,i)=>{const px=i*cw+cw/2,py=Y(q);i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke();x.lineWidth=1};
+ const ln=(a,col)=>{if(!a)return;x.strokeStyle=col;x.lineWidth=1.4;x.beginPath();a.slice(s).forEach((q,i)=>{const px=i*cw+cw/2,py=Y(q);i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke();x.lineWidth=1};
  ln(e50,'#d4af37');ln(e200,'#5aa9ff');
+ if(!e200){x.fillStyle='#8a8a93';x.font='10px Tahoma';x.fillText('EMA200: داده کافی نیست',8,14)}
  const lv=(q,col,lab)=>{if(!(q>0))return;const y=Y(q);x.setLineDash([5,4]);x.strokeStyle=col;x.beginPath();x.moveTo(0,y);x.lineTo(pw,y);x.stroke();x.setLineDash([]);const t=lab+' '+q.toFixed(2);x.textAlign='right';const tw=x.measureText(t).width;x.fillStyle='#0f0f12';x.fillRect(pw-tw-10,y-13,tw+8,12);x.fillStyle=col;x.fillText(t,pw-6,y-3);x.textAlign='left'};
  if(LAST.bo){lv(LAST.bo.hh,'#b388ff','HH20');lv(LAST.bo.ll,'#b388ff','LL20')}
  if(p){lv(p.en,'#d4af37','ENTRY');lv(p.sl,'#ff4d4f','SL');lv(p.tp,'#2ecc71','TP')}
