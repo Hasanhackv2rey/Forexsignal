@@ -1,29 +1,11 @@
-HASAN AI SIGNAL PRO V2
+HASAN AI SIGNAL PRO V3  (استراتژی HASAN_AGENTS v15 روی GitHub Actions)
 
 فایل‌ها:
-- market_status.py: دریافت کندل‌های بسته‌شده از biquote، تحلیل EMA/RSI/ATR و شکست ۲۰ کندل، ارسال سیگنال تلگرام
-- .github/workflows/market-status.yml: اجرای زمان‌بندی‌شده هر ۵ دقیقه و ذخیره تاریخچه برای جلوگیری از تکرار
-- signal_history.json: وضعیت سیگنال‌های ارسال‌شده
+- market_status.py : Breakout V2.34 روی M30 (شکست ۲۰ کندل + EMA200، SL=0.5 ATR، TP=3 ATR) + HalfTrend روی M3 + ایجنت خبر
+- .github/workflows/market-status.yml : اجرا هر ۵ دقیقه
+- signal_history.json : جلوگیری از ارسال تکراری
 
-نصب در مخزن GitHub:
-1) از فایل‌های فعلی نسخه پشتیبان بگیر.
-2) market_status.py را در ریشه مخزن جایگزین کن.
-3) فایل market-status.yml را در .github/workflows/ قرار بده و Workflow قدیمی Market Monitor را با آن جایگزین کن تا دو اجراکننده هم‌زمان نداشته باشی.
-4) signal_history.json را در ریشه مخزن اضافه کن.
-5) GitHub Secrets موجود TELEGRAM_BOT_TOKEN و TELEGRAM_CHAT_ID را حفظ کن.
-6) در Settings > Actions > General، اجازه Read and write permissions برای GITHUB_TOKEN را فعال کن.
-7) از Actions، HASAN AI Signal Engine را با Run workflow دستی اجرا کن.
+نصب: همان مراحل نسخه قبل (جایگزینی سه فایل، حفظ Secrets، فعال‌کردن Read and write permissions، اجرای دستی Workflow).
 
-نیازمندی‌های کد: فقط کتابخانه‌های استاندارد Python؛ نصب requirements لازم نیست.
-
-منطق:
-- فقط کندل‌های بسته‌شده بررسی می‌شوند.
-- EMA20/EMA50 برای روند، RSI14 برای مومنتوم، شکست سقف/کف ۲۰ کندل برای ورود.
-- SL=1 ATR و TP=2 ATR.
-- سیگنال برای هر نماد/تایم‌فریم/کندل فقط یک‌بار ارسال می‌شود.
-
-محدودیت مهم:
-- زمان‌بندی GitHub Actions تضمین‌شده و لحظه‌ای نیست؛ اجرای cron هر ۵ دقیقه ممکن است با تأخیر انجام شود.
-- سیگنال‌ها آزمایشی هستند و قبل از استفاده واقعی باید چند روز در حساب دمو/بک‌تست ارزیابی شوند.
-- biquote منبع داده ثالث است؛ تازگی قیمت و دسترس‌پذیری آن در هر اجرا بررسی می‌شود.
-- این کد سفارش معاملاتی باز نمی‌کند.
+ایجنت خبر: ۳۰ دقیقه قبل از خبر مهم دلار، لحظه‌ی انتشار، و پایان بازه پیام می‌دهد؛ در این بازه سیگنال جدید نمی‌فرستد.
+این نسخه سفارش باز نمی‌کند و فقط سیگنال و تحلیل می‌فرستد. بدون الگوهای نموداری و Optimizer روزانه.
