@@ -336,6 +336,24 @@ def send_telegram(message):
         raise RuntimeError(f"Telegram rejected message: {result}")
 
 
+def write_panel_data(m30, m1, events):
+    """Candles + calendar for the web panel (the workflow publishes this file to the 'data' branch)."""
+    if not m30 and not m1:
+        return
+    row = lambda b: [int(b["t"].timestamp() * 1000), b["o"], b["h"], b["l"], b["c"]]
+    data = {
+        "generated": datetime.now(timezone.utc).isoformat(),
+        "m30": [row(b) for b in (m30 or [])[-500:]],
+        "m1": [row(b) for b in (m1 or [])[-700:]],
+        "news": [[int(e["t"].timestamp() * 1000), e["title"], e["forecast"], e["previous"]] for e in (events or [])],
+    }
+    try:
+        with open("panel_data.json", "w", encoding="utf-8") as f:
+            json.dump(data, f, separators=(",", ":"))
+    except OSError as exc:
+        print(f"WARNING: could not write panel_data.json: {exc}")
+
+
 # ---------------------------- messages ----------------------------
 def fmt_signal(name, tf, side, entry, sl, tp, view, extra, news_note):
     arrow = "🟢 خرید (BUY)" if side == "BUY" else "🔴 فروش (SELL)"
@@ -525,6 +543,7 @@ def main():
             errors.append(f"halftrend: {exc}")
 
     save_state(state)
+    write_panel_data(m30, m1, events)
     print(f"Completed. Messages sent: {sent}")
     for e in errors:
         print(f"WARNING: {e}")

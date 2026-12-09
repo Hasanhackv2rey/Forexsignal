@@ -46,6 +46,7 @@ canvas{width:100%;height:320px;display:block;background:#0f0f12;border:1px solid
  <div><h1>HASAN AGENTS</h1><div class="sub"><span id="dot" class="dot off"></span><span id="state">در حال اتصال...</span> · XAUUSD · M30</div></div>
  <span class="badge">فقط سیگنال</span>
 </header>
+<div class="sub" id="diag" style="margin-bottom:8px"></div>
 <div class="chips" id="checks"></div>
 
 <h2>سیگنال استراتژی (Breakout V2.34)</h2>
@@ -91,6 +92,7 @@ canvas{width:100%;height:320px;display:block;background:#0f0f12;border:1px solid
 // ============================ SETTINGS (same as HASAN_AGENTS) ============================
 const BASE='https://biquote.io', SYM='XAUUSD';
 const NEWS_URL='https://nfs.faireconomy.media/ff_calendar_thisweek.json';
+const DATA_URL='https://raw.githubusercontent.com/Hasanhackv2rey/Forexsignal/data/panel_data.json'; // written by the GitHub Action
 const C={BREAKOUT:20,TREND_EMA:200,ATR_P:14,SL_ATR:0.5,TP_ATR:3,MAX_SPREAD:0.6,BO_MAX_AGE:12,
  NEWS_BEFORE:30,NEWS_AFTER:30,HT_A:2,HT_D:2,HT_SL:0.5,HT_RR:3,HT_MAX_AGE:9,HT_SCAN:3};
 const NAMES={scanner:['اسکنر','تشخیص شکست ۲۰ کندل + EMA200'],news:['اخبار','دیده‌بان خبر مهم دلار'],pattern:['کندل‌ها','الگوهای کندلی (چکش، اینگالف، دوجی...)'],exit:['خروج','حد ضرر و سود'],risk:['ریسک','تأیید یا رد سیگنال (اسپرد، خبر، تازگی)'],saver:['سیو سود','قفل سود (تریلینگ دلاری)'],halftrend:['هاف‌ترند','استراتژی HalfTrend (M3)'],timemachine:['ماشین زمان','تست روی تاریخچه']};
@@ -169,7 +171,7 @@ async function loadNews(){
  if(S.t0.news&&Date.now()-S.t0.news<1800000)return;S.t0.news=Date.now();
  try{const d=await jget(NEWS_URL);S.news=d.filter(e=>e.country==='USD'&&e.impact==='High')
    .map(e=>({t:new Date(e.date).getTime(),title:e.title||'',fc:e.forecast||'-',pv:e.previous||'-'})).sort((a,b)=>a.t-b.t);S.newsOk=true}
- catch(e){S.newsOk=false;S.t0.news=Date.now()-1800000+120000;log('news: calendar unreachable ('+e.message+')')}}
+ catch(e){S.t0.news=Date.now()-1800000+120000;if(S.fileNews){S.news=S.fileNews;S.newsOk=true}else{S.newsOk=false;log('news: calendar unreachable ('+e.message+')')}}}
 function newsWin(){const now=Date.now();for(const e of S.news){const dm=(e.t-now)/60000;if(dm>=-C.NEWS_AFTER&&dm<=C.NEWS_BEFORE)return{e,dm}}return null}
 function goldMove(){
  const m1=S.m1,m30=S.m30;if(m1.length<32||m30.length<20)return null;
@@ -252,7 +254,7 @@ function render(){
   $('view').innerHTML=`<div style="font-size:15px;font-weight:bold" class="${v.label==='BULLISH'?'pos':v.label==='BEARISH'?'neg':''}">روند بازار: ${FA_V[v.label]}</div><div class="why">${v.why.map(w=>'• '+esc(w)).join('<br>')}</div>`}
  // signal box
  const p=LAST.plan,bo=LAST.bo;let h='';
- if(!bo)h='<div class="empty">در حال دریافت داده...</div>';
+ if(!bo)h='<div class="empty">'+(S.cerr?'کندل‌ها دریافت نشد (جزئیات بالای صفحه)':'در حال دریافت داده...')+'</div>';
  else if(!p)h=`<div class="sig" style="color:var(--gold)">WAIT</div><div class="why">شکستی روی آخرین کندل بسته‌شده‌ی M30 نیست.<br>سقف ۲۰ کندل: ${f2(bo.hh)} · کف ۲۰ کندل: ${f2(bo.ll)} · EMA200: ${f2(bo.e200)}</div>`;
  else h=`<div class="sig ${p.side==='BUY'?'pos':'neg'}">${p.side==='BUY'?'BUY خرید':'SELL فروش'}${p.ok?'':' <span style="font-size:13px;color:var(--warn)">(رد شد)</span>'}</div>
   ${p.ok?'':`<div class="why" style="color:var(--warn)">دلیل رد: ${esc(p.why)}</div>`}
@@ -275,6 +277,7 @@ function render(){
  // agents
  $('agents').innerHTML=Object.keys(NAMES).map(k=>{const a=S.agents[k]||{st:'idle',msg:'در انتظار',t:0},nm=NAMES[k];
   return `<div class="card ag"><div class="led ${a.st}"></div><div><b>${nm[0]}</b><div class="k">${nm[1]}</div><div class="m">${esc(a.msg)}</div></div></div>`}).join('');
+ {const g=S.src==='file'&&S.gen?Math.round((Date.now()-new Date(S.gen))/60000):null;$('diag').textContent=S.cerr?'⚠️ کندل‌ها دریافت نشد — '+S.cerr:(S.src==='file'?`منبع کندل‌ها: فایل Actions (${g==null?'?':g} دقیقه پیش)`:'');$('diag').style.color=S.cerr?'#f5a623':'';}
  $('log').textContent=S.logs.join('\n');$('log').scrollTop=1e9;
  chart()}
 function chart(){
@@ -296,9 +299,15 @@ function chart(){
 // ============================ loops ============================
 async function tickLoop(){try{S.tick=await jget(`${BASE}/api/${SYM}`);S.dataOk=true;S.err=null}catch(e){S.dataOk=false;S.err='قیمت: '+e.message;log('quote: '+e.message)}analyze();render()}
 async function dataLoop(){
- try{const[a,b]=await Promise.all([bars('30m',500,30),bars('1m',700,1)]);S.m30=a;S.m1=b;S.dataOk=true;
-  if(!S.tm&&a.length>=260)runTM();else if(S.tm&&S.lastTm!==a.length)S.lastTm=a.length}
- catch(e){S.dataOk=false;S.err='کندل‌ها: '+e.message;log('candles: '+e.message);ag('scanner','warn','داده‌ی کندل دریافت نشد: '+e.message)}
+ const errs=[];S.src=null;
+ try{const[a,b]=await Promise.all([bars('30m',500,30),bars('1m',700,1)]);S.m30=a;S.m1=b;S.src='direct'}
+ catch(e){errs.push('مستقیم: '+e.message);
+  try{const d=await jget(DATA_URL+'?t='+Date.now()),mp=r=>({t:r[0],o:r[1],h:r[2],l:r[3],c:r[4]});
+   S.m30=d.m30.map(mp);S.m1=d.m1.map(mp);S.fileNews=(d.news||[]).map(r=>({t:r[0],title:r[1],fc:r[2],pv:r[3]}));S.gen=d.generated;S.src='file'}
+  catch(e2){errs.push('فایل Actions: '+e2.message)}}
+ S.cerr=S.src?null:errs.join(' | ');
+ if(S.src==='file'&&S.fileNews&&!S.newsOk){S.news=S.fileNews;S.newsOk=true}
+ if(S.src){if(!S.tm&&S.m30.length>=260)runTM()}else{log('candles: '+S.cerr);ag('scanner','warn','داده‌ی کندل دریافت نشد')}
  await loadNews();analyze();render()}
 (async()=>{log('HASAN AGENTS web panel started');await dataLoop();await tickLoop();setInterval(tickLoop,8000);setInterval(dataLoop,30000);addEventListener('resize',render)})();
 </script></body></html>

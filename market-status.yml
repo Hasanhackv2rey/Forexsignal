@@ -1,0 +1,62 @@
+name: HASAN AI Signal Engine
+
+on:
+  workflow_dispatch:
+  schedule:
+    # GitHub runs scheduled workflows at most every 5 minutes (and may delay them).
+    - cron: "*/5 * * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: hasan-ai-signal-engine
+  cancel-in-progress: false
+
+jobs:
+  analyze-and-send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run signal engine
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python market_status.py
+
+      - name: Persist deduplication state
+        run: |
+          if [ -n "$(git status --porcelain signal_history.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add signal_history.json
+            git commit -m "Update HASAN AI signal history"
+            git pull --rebase origin main
+            git push
+          fi
+
+      - name: Publish panel data (branch "data")
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -f panel_data.json ]; then
+            mkdir -p /tmp/panel && cp panel_data.json /tmp/panel/
+            cd /tmp/panel
+            git init -q -b data
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add panel_data.json
+            git commit -q -m "panel data"
+            git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" data
+          fi
