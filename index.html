@@ -171,10 +171,34 @@ function marketView(b,cd){
 const FA_V={BULLISH:'صعودی',BEARISH:'نزولی',NEUTRAL:'خنثی'},FA_D={UP:'صعودی',DOWN:'نزولی',FLAT:'خنثی'};
 // ============================ news agent ============================
 async function loadNews(){
- if(S.t0.news&&Date.now()-S.t0.news<1800000)return;S.t0.news=Date.now();
- try{const d=await jget(NEWS_URL);S.news=d.filter(e=>e.country==='USD'&&e.impact==='High')
-   .map(e=>({t:new Date(e.date).getTime(),title:e.title||'',fc:e.forecast||'-',pv:e.previous||'-'})).sort((a,b)=>a.t-b.t);S.newsOk=true}
- catch(e){S.t0.news=Date.now()-1800000+120000;if(S.fileNews){S.news=S.fileNews;S.newsOk=true}else{S.newsOk=false;log('news: calendar unreachable ('+e.message+')')}}}
+ if(S.t0.news&&Date.now()-S.t0.news<1800000)return;
+ S.t0.news=Date.now();
+ try{
+  // First try the calendar directly. Some browsers may block this request (CORS).
+  const d=await jget(NEWS_URL);
+  if(!Array.isArray(d))throw new Error('calendar response is not an array');
+  S.news=d.filter(e=>e.country==='USD'&&e.impact==='High')
+   .map(e=>({t:new Date(e.date).getTime(),title:e.title||'',fc:e.forecast||'-',pv:e.previous||'-'}))
+   .filter(e=>Number.isFinite(e.t)).sort((a,b)=>a.t-b.t);
+  S.newsOk=true;
+  log('news: loaded directly ('+S.news.length+' high-impact USD events)');
+ }catch(e){
+  // Fallback: use the calendar already fetched by the GitHub Actions Python engine.
+  try{
+   const d=await jget(DATA_URL+'?news_fallback='+Date.now());
+   if(!Array.isArray(d.news))throw new Error('panel_data.json has no news array');
+   S.fileNews=d.news.map(r=>({t:Number(r[0]),title:r[1]||'',fc:r[2]||'-',pv:r[3]||'-'}))
+    .filter(x=>Number.isFinite(x.t)).sort((a,b)=>a.t-b.t);
+   S.news=S.fileNews;
+   S.newsOk=true;
+   log('news: loaded from GitHub Actions fallback ('+S.news.length+' events)');
+  }catch(e2){
+   S.newsOk=false;
+   S.t0.news=Date.now()-1800000+120000;
+   log('news: direct failed ('+e.message+'); GitHub fallback failed ('+e2.message+')');
+  }
+ }
+}
 function newsWin(){const now=Date.now();for(const e of S.news){const dm=(e.t-now)/60000;if(dm>=-C.NEWS_AFTER&&dm<=C.NEWS_BEFORE)return{e,dm}}return null}
 function goldMove(){
  const m1=S.m1,m30=S.m30;if(m1.length<32||m30.length<20)return null;
