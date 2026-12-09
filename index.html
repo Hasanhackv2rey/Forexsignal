@@ -370,9 +370,29 @@ function chart(){
  x.save();x.setLineDash([5,5]);x.strokeStyle='#d4af37';x.lineWidth=1.5;x.beginPath();x.moveTo(divider,top-5);x.lineTo(divider,bottom+4);x.stroke();x.restore();
  x.fillStyle='#d4af37';x.font='bold 10px Tahoma';x.textAlign='center';x.fillText('سناریوی نمایشی آینده',divider+(W-divider-48)/2,12);
  x.fillStyle='#8a8a93';x.fillText('۵۰۰ کندل واقعی بازار',Math.max(42,divider/2),12);
- // Projected two M30 candles on the right, with dashed outlines to distinguish them.
- const fx0=divider+12,fg=futureW/2,fw=Math.max(5,Math.min(13,fg*.34));
- proj.forEach((k,i)=>{const cx=fx0+i*fg+fg/2,up=k.c>=k.o,col=up?'#2ecc71':'#ff6268';x.save();x.setLineDash([3,3]);x.strokeStyle=col;x.lineWidth=1.6;x.beginPath();x.moveTo(cx,Y(k.h));x.lineTo(cx,Y(k.l));x.stroke();const y1=Y(Math.max(k.o,k.c)),y2=Y(Math.min(k.o,k.c));x.strokeRect(cx-fw/2,y1,fw,Math.max(2,y2-y1));x.restore();x.fillStyle='#92929b';x.font='9px Tahoma';x.textAlign='center';x.fillText(i===0?'+۳۰دقیقه':'+۶۰دقیقه',cx,bottom+17)});
+ // Forecast zone: professionally rendered illustrative M30 candlesticks.
+ // Solid bodies + fine wicks (rather than dashed hollow boxes) make them read like a real chart.
+ const fx0=divider+12,fg=futureW/2,fw=Math.max(15,Math.min(25,fg*.24));
+ proj.forEach((k,i)=>{
+   const cx=fx0+i*fg+fg/2,up=k.c>=k.o,col=up?'#20c997':'#ff5b6b';
+   const bodyTop=Y(Math.max(k.o,k.c)),bodyBottom=Y(Math.min(k.o,k.c));
+   const bodyH=Math.max(8,bodyBottom-bodyTop),bodyY=(bodyTop+bodyBottom-bodyH)/2;
+   // soft glow behind each forecast candle
+   x.save();x.globalAlpha=.13;x.fillStyle=col;x.beginPath();x.arc(cx,(Y(k.h)+Y(k.l))/2,fw*1.35,0,Math.PI*2);x.fill();x.restore();
+   // wick and small end caps
+   x.save();x.strokeStyle=col;x.lineWidth=2.2;x.lineCap='round';x.beginPath();x.moveTo(cx,Y(k.h));x.lineTo(cx,Y(k.l));x.stroke();
+   x.lineWidth=1.4;x.beginPath();x.moveTo(cx-fw*.23,Y(k.h));x.lineTo(cx+fw*.23,Y(k.h));x.moveTo(cx-fw*.23,Y(k.l));x.lineTo(cx+fw*.23,Y(k.l));x.stroke();
+   // filled candle body with a subtle vertical gradient
+   const grad=x.createLinearGradient(cx-fw/2,bodyY,cx+fw/2,bodyY+bodyH);
+   grad.addColorStop(0,up?'#42e3b2':'#ff8791');grad.addColorStop(1,up?'#079b73':'#d93650');
+   x.fillStyle=grad;x.strokeStyle=up?'#79f0ca':'#ffabb2';x.lineWidth=1;
+   const radius=Math.min(3,fw*.16);x.beginPath();
+   x.moveTo(cx-fw/2+radius,bodyY);x.lineTo(cx+fw/2-radius,bodyY);x.quadraticCurveTo(cx+fw/2,bodyY,cx+fw/2,bodyY+radius);
+   x.lineTo(cx+fw/2,bodyY+bodyH-radius);x.quadraticCurveTo(cx+fw/2,bodyY+bodyH,cx+fw/2-radius,bodyY+bodyH);
+   x.lineTo(cx-fw/2+radius,bodyY+bodyH);x.quadraticCurveTo(cx-fw/2,bodyY+bodyH,cx-fw/2,bodyY+bodyH-radius);
+   x.lineTo(cx-fw/2,bodyY+radius);x.quadraticCurveTo(cx-fw/2,bodyY,cx-fw/2+radius,bodyY);x.closePath();x.fill();x.stroke();x.restore();
+   x.fillStyle='#c4c4cc';x.font='bold 10px Tahoma';x.textAlign='center';x.fillText(i===0?'+۳۰ دقیقه':'+۶۰ دقیقه',cx,bottom+17);
+ });
  // Current price reference line
  x.save();x.setLineDash([3,4]);x.strokeStyle='#d4af37';x.beginPath();x.moveTo(6,Y(last.c));x.lineTo(W-50,Y(last.c));x.stroke();x.restore();
  if(plan){const lv=(q,col)=>{const y=Y(q);x.save();x.setLineDash([4,4]);x.strokeStyle=col;x.beginPath();x.moveTo(6,y);x.lineTo(W-50,y);x.stroke();x.restore()};lv(plan.sl,'#ff6268');lv(plan.tp,'#2ecc71')}
