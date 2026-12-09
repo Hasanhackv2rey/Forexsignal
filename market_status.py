@@ -99,7 +99,7 @@ def get_bars(interval, limit, minutes):
 
 
 def get_tick():
-    tick = http_json(f"{BASE_URL}/api/{SYMBOL}?allowStale=false")
+    tick = http_json(f"{BASE_URL}/api/{SYMBOL}")
     if not isinstance(tick, dict) or not isinstance(tick.get("mid"), (int, float)):
         raise RuntimeError("invalid live quote")
     if tick.get("marketState") != "open" or tick.get("stale") is True:

@@ -217,7 +217,7 @@ function analyze(){
  let plan=null,why=null;
  if(bo.side){
   if(nw)why=`خبر: ${nw.e.title}`;else if(age>C.BO_MAX_AGE)why=`کندل سیگنال ${Math.round(age)} دقیقه پیش بسته شده (قدیمی)`;
-  else if(spread>C.MAX_SPREAD)why=`اسپرد زیاد (${spread.toFixed(2)})`;else if(!tk)why='قیمت زنده در دسترس نیست';
+  else if(spread>C.MAX_SPREAD)why=`اسپرد زیاد (${spread.toFixed(2)})`;else if(!tk)why='قیمت زنده در دسترس نیست';else if(tk.marketState!=='open'||tk.stale)why='بازار بسته است';
   const en=tk?(bo.side==='BUY'?tk.ask||tk.mid:tk.bid||tk.mid):bo.close,d=bo.atr*C.SL_ATR;
   plan={side:bo.side,en,sl:bo.side==='BUY'?en-d:en+d,tp:bo.side==='BUY'?en+bo.atr*C.TP_ATR:en-bo.atr*C.TP_ATR,d,ok:!why,why}}
  LAST={bo,view,cd:cd2,plan,nw,spread,age};
@@ -235,7 +235,7 @@ function analyze(){
   const m3=buildM3(S.m1),h=htSignal(m3);LAST.m3n=m3.length;
   if(!h){LAST.ht=null;ag('halftrend','idle',m3.length<150?`کندل M3 کافی نیست (${m3.length})`:'تغییر روندی روی کندل‌های اخیر نیست')}
   else{const bar=m3[h.i],a=(now-(bar.t+180000))/60000,at=atrSma(m3),en=tk?(h.side==='BUY'?tk.ask||tk.mid:tk.bid||tk.mid):bar.c,d=at*C.HT_SL;
-   let w=nw?'بازه‌ی خبر':a>C.HT_MAX_AGE?`قدیمی (${Math.round(a)} دقیقه)`:spread>C.MAX_SPREAD?'اسپرد زیاد':!tk?'قیمت زنده نیست':null;
+   let w=nw?'بازه‌ی خبر':(tk&&(tk.marketState!=='open'||tk.stale))?'بازار بسته':a>C.HT_MAX_AGE?`قدیمی (${Math.round(a)} دقیقه)`:spread>C.MAX_SPREAD?'اسپرد زیاد':!tk?'قیمت زنده نیست':null;
    LAST.ht={side:h.side,en,sl:h.side==='BUY'?en-d:en+d,tp:h.side==='BUY'?en+d*C.HT_RR:en-d*C.HT_RR,t:bar.t,atr:at,ok:!w,why:w};
    ag('halftrend',w?'block':'ok',`${h.side}${w?' — رد شد: '+w:' — معتبر'}`)}
  }catch(e){ag('halftrend','warn','خطا: '+e.message)}
@@ -243,7 +243,7 @@ function analyze(){
 // ============================ rendering ============================
 function render(){
  const tk=S.tick;$('dot').className='dot'+(S.dataOk?'':' off');
- $('state').textContent=S.dataOk?'آنلاین':'اتصال به biquote برقرار نیست';
+ $('state').textContent=S.dataOk?(tk&&(tk.marketState!=='open'||tk.stale)?'بازار بسته':'آنلاین'):('خطا — '+(S.err||'اتصال به biquote برقرار نیست'));
  const ch=[['داده‌ی بازار',S.dataOk],['بازار باز',tk&&tk.marketState==='open'&&!tk.stale],['تقویم خبر',S.newsOk!==false]];
  $('checks').innerHTML=ch.map(([n,o])=>`<span class="chip ${o?'ok':'bad'}">${o?'✓':'✗'} ${n}</span>`).join('');
  if(tk){$('px').textContent=`${f2(tk.bid||tk.mid)} / ${f2(tk.ask||tk.mid)}`;$('sp').textContent=tk.ask&&tk.bid?f2(tk.ask-tk.bid):'-'}
@@ -294,11 +294,11 @@ function chart(){
  if(p){lv(p.en,'#d4af37','ENTRY');lv(p.sl,'#ff4d4f','SL');lv(p.tp,'#2ecc71','TP')}
  const lp=cl[cl.length-1],ly=Y(lp);x.fillStyle='#d4af37';x.fillRect(pw+1,ly-8,padR-2,16);x.fillStyle='#000';x.font='bold 10px Tahoma';x.fillText(lp.toFixed(2),pw+4,ly+3.5)}
 // ============================ loops ============================
-async function tickLoop(){try{S.tick=await jget(`${BASE}/api/${SYM}?allowStale=false`);S.dataOk=true}catch(e){S.dataOk=false;log('quote: '+e.message)}analyze();render()}
+async function tickLoop(){try{S.tick=await jget(`${BASE}/api/${SYM}`);S.dataOk=true;S.err=null}catch(e){S.dataOk=false;S.err='قیمت: '+e.message;log('quote: '+e.message)}analyze();render()}
 async function dataLoop(){
  try{const[a,b]=await Promise.all([bars('30m',500,30),bars('1m',700,1)]);S.m30=a;S.m1=b;S.dataOk=true;
   if(!S.tm&&a.length>=260)runTM();else if(S.tm&&S.lastTm!==a.length)S.lastTm=a.length}
- catch(e){S.dataOk=false;log('candles: '+e.message);ag('scanner','warn','داده‌ی کندل دریافت نشد: '+e.message)}
+ catch(e){S.dataOk=false;S.err='کندل‌ها: '+e.message;log('candles: '+e.message);ag('scanner','warn','داده‌ی کندل دریافت نشد: '+e.message)}
  await loadNews();analyze();render()}
 (async()=>{log('HASAN AGENTS web panel started');await dataLoop();await tickLoop();setInterval(tickLoop,8000);setInterval(dataLoop,30000);addEventListener('resize',render)})();
 </script></body></html>
