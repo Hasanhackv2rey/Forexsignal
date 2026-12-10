@@ -331,7 +331,7 @@ function chart(){
  const c=$('cv'),b=S.m30;if(!c)return;
  const dpr=window.devicePixelRatio||1,H=c.clientHeight||340;
  // 500 real M30 candles: allocate a readable horizontal slot for every candle.
- const HIST_COUNT=Math.min(500,b.length), SLOT=7, FUTURE_WIDTH=210;
+ const HIST_COUNT=Math.min(500,b.length), SLOT=9, FUTURE_WIDTH=180;
  const W=Math.max(c.parentElement.clientWidth||320,HIST_COUNT*SLOT+FUTURE_WIDTH+70);
  c.style.width=W+'px';
  c.width=Math.max(1,Math.floor(W*dpr));c.height=Math.max(1,Math.floor(H*dpr));
@@ -362,8 +362,8 @@ function chart(){
  x.font='10px Tahoma';x.textAlign='left';
  for(let i=0;i<=4;i++){const q=lo+(hi-lo)*i/4,y=Y(q);x.strokeStyle='#222228';x.beginPath();x.moveTo(6,y);x.lineTo(W-48,y);x.stroke();x.fillStyle='#92929b';x.fillText(q.toFixed(2),W-44,y+3)}
  // Actual candles on the left of the separator
- const gap=actualW/N,cw=Math.max(2,Math.min(6,gap*.62));
- hist.forEach((k,i)=>{const cx=10+i*gap+gap/2,up=k.c>=k.o,col=up?'#2ecc71':'#ff6268';x.strokeStyle=col;x.fillStyle=col;x.lineWidth=1.2;x.beginPath();x.moveTo(cx,Y(k.h));x.lineTo(cx,Y(k.l));x.stroke();const y1=Y(Math.max(k.o,k.c)),y2=Y(Math.min(k.o,k.c));x.fillRect(cx-cw/2,y1,cw,Math.max(1,y2-y1));});
+ const gap=actualW/N,cw=Math.max(3,Math.min(6,gap*.58));
+ hist.forEach((k,i)=>{const cx=10+i*gap+gap/2,up=k.c>=k.o,col=up?'#2ecc71':'#ff6268';x.strokeStyle=col;x.lineWidth=1;x.beginPath();x.moveTo(cx,Y(k.h));x.lineTo(cx,Y(k.l));x.stroke();const y1=Y(Math.max(k.o,k.c)),y2=Y(Math.min(k.o,k.c));const bh=Math.max(1.5,y2-y1);x.fillStyle=col;x.fillRect(Math.round(cx-cw/2),y1,Math.round(cw),bh);});
  const drawLine=(arr,col)=>{if(!arr)return;x.strokeStyle=col;x.lineWidth=1.5;x.beginPath();let begun=false;arr.slice(-N).forEach((q,i)=>{if(!Number.isFinite(q))return;const px=10+i*gap+gap/2,py=Y(q);if(!begun){x.moveTo(px,py);begun=true}else x.lineTo(px,py)});if(begun)x.stroke();};
  drawLine(e50,'#d4af37');drawLine(e200,'#5aa9ff');
  // separator between observed history and forecast
@@ -371,7 +371,7 @@ function chart(){
  x.fillStyle='#d4af37';x.font='bold 10px Tahoma';x.textAlign='center';x.fillText('سناریوی نمایشی آینده',divider+(W-divider-48)/2,12);
  x.fillStyle='#8a8a93';x.fillText('۵۰۰ کندل واقعی بازار',Math.max(42,divider/2),12);
  // Future candles use the same plain OHLC style as ordinary market candles.
- const fx0=divider+12,fg=futureW/2,fw=12;
+ const fx0=divider+12,fg=futureW/2,fw=10;
  proj.forEach((k,i)=>{
    const cx=fx0+i*fg+fg/2,up=k.c>=k.o,col=up?'#2ecc71':'#ff6268';
    // Thin wick, rectangular body, no glow, gradients, rounded corners or decorations.
@@ -379,7 +379,7 @@ function chart(){
    x.moveTo(cx,Y(k.h));x.lineTo(cx,Y(k.l));x.stroke();
    const bodyTop=Y(Math.max(k.o,k.c)),bodyBottom=Y(Math.min(k.o,k.c));
    x.fillStyle=col;x.fillRect(cx-fw/2,bodyTop,fw,Math.max(2,bodyBottom-bodyTop));
-   x.strokeStyle=col;x.lineWidth=1;x.strokeRect(cx-fw/2,bodyTop,fw,Math.max(2,bodyBottom-bodyTop));
+   
    x.fillStyle='#c4c4cc';x.font='10px Tahoma';x.textAlign='center';
    x.fillText(i===0?'+۳۰ دقیقه':'+۶۰ دقیقه',cx,bottom+17);
  });
